@@ -1,22 +1,30 @@
-from fastapi import FastAPI
-from pydantic import BaseModel
+from fastapi import FastAPI, Request, Form
+from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
 
 app = FastAPI()
 
 todos = []
 
-class Todo(BaseModel):
-    title: str
+templates = Jinja2Templates(directory="templates")
 
-@app.get("/")
-def home():
-    return {"message": "Todo API Railway"}
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
-@app.get("/todos")
-def get_todos():
-    return todos
+@app.get("/", response_class=HTMLResponse)
+async def home(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html",
+        context={"todos": todos}
+    )
 
-@app.post("/todos")
-def add_todo(todo: Todo):
+@app.post("/add")
+async def add(todo: str = Form(...)):
     todos.append(todo)
-    return {"message": "Todo ajouté", "todos": todos}
+    return RedirectResponse("/", status_code=303)
+
+@app.get("/delete/{id}")
+async def delete(id: int):
+    todos.pop(id)
+    return RedirectResponse("/", status_code=303)
