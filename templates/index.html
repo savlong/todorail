@@ -17,8 +17,8 @@
     <ul>
         {% for todo in todos %}
         <li>
-            {{ todo.text }}
-            <a href="/delete/{{ todo.id }}">❌</a>
+            {{ todo }}
+            <a href="/delete/{{ loop.index0 }}">❌</a>
         </li>
         {% endfor %}
     </ul>
